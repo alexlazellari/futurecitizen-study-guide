@@ -1,5 +1,15 @@
 @import "nextra-theme-docs/style.css";
 
+/* On a phone the toolbar lines up with the page under it: Nextra gives the
+ * toolbar 24px at the sides and the page 16px. From 768px its sidebar sits
+ * between them, so Nextra's own spacing stays. */
+@media (max-width: 767px) {
+  .study-guide-root .nextra-navbar nav {
+    padding-left: max(env(safe-area-inset-left), 1rem);
+    padding-right: max(env(safe-area-inset-right), 1rem);
+  }
+}
+
 /* Content styling for MDX with IDs - scoped to study-guide only */
 
 .study-guide-root main p:not(:first-child) {
@@ -95,8 +105,10 @@
   text-underline-position: from-font;
 }
 
+/* Thicker, never removed: on a touch screen hover sticks after a tap, so the
+ * link a reader had just opened lost its underline. */
 .study-guide-root main a:hover {
-  text-decoration: none;
+  text-decoration-thickness: 2px;
 }
 
 .study-guide-root main strong {

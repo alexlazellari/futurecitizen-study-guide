@@ -1,3 +1,4 @@
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { StudyGuideLogo } from "@/components/study-guide/StudyGuideLogo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.futurecitizen.co.uk";
@@ -113,6 +114,9 @@ export function StudyGuideFooter() {
                 >
                   Privacy
                 </a>
+              </li>
+              <li>
+                <CookieSettingsButton className="text-slate-600 hover:underline dark:text-slate-200" />
               </li>
             </ul>
           </div>
