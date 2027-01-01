@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
+import { applyConsentToGoogle, hasAnalyticsConsent, useConsent } from "@/lib/analytics/consent";
 import { isAnalyticsHost } from "@/lib/analytics/hosts";
 import { applyInternalFlag, isInternalBrowser } from "@/lib/analytics/internal";
 
@@ -36,6 +37,7 @@ const toScript = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003
  * futurecitizen-app's send() in lib/analytics/track.ts.
  */
 function send(..._args: unknown[]): void {
+  if (!hasAnalyticsConsent()) return;
   window.dataLayer = window.dataLayer ?? [];
   if (window.gtag) {
     window.gtag(..._args);
@@ -70,6 +72,17 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const search = searchParams.toString();
+  // Nothing here runs, and no Google script loads, until the reader accepts
+  // (lib/analytics/consent.ts). The same in all three apps.
+  const consent = useConsent();
+  const accepted = consent === "accepted";
+
+  // Before the effects below, so a yes lifts Google's off switch before
+  // anything is sent, and a no, here or in another tab, stops a loaded tag.
+  useEffect(() => {
+    if (!measurementId || consent === "pending") return;
+    applyConsentToGoogle(measurementId, consent);
+  }, [consent]);
 
   // Decided on the client, once, because both answers live there: whether
   // this is the real site (lib/analytics/hosts.ts) and whether this browser is
@@ -81,8 +94,9 @@ export function GoogleAnalytics() {
     if (!measurementId || !isAnalyticsHost(window.location.hostname)) return;
     // Before reading it, so the visit that sets ?internal=1 is marked too.
     applyInternalFlag(new URLSearchParams(window.location.search));
+    if (!accepted) return;
     setLoad({ internal: isInternalBrowser() });
-  }, []);
+  }, [accepted]);
 
   // Fires once `load` is set, which is what sends the first page view: the
   // snippet below suppresses the automatic one so that navigations and the
@@ -90,14 +104,14 @@ export function GoogleAnalytics() {
   // then, because next/script runs an inline afterInteractive script in its
   // own effect, and React runs a child's effects before its parent's.
   useEffect(() => {
-    if (!load || !pathname) return;
+    if (!load || !accepted || !pathname) return;
     applyInternalFlag(searchParams);
     trackPageView();
     // searchParams changes whenever search does; search is the stable key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load, pathname, search]);
+  }, [load, accepted, pathname, search]);
 
-  if (!load) {
+  if (!load || !accepted) {
     return null;
   }
 

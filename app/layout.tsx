@@ -5,6 +5,7 @@ import { Layout, Navbar, Footer } from "nextra-theme-docs";
 import { Head } from "nextra/components";
 import "./globals.css";
 import "./nextra.css";
+import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 
 import { StudyGuideCtaButton } from "@/components/study-guide/StudyGuideCtaButton";
@@ -107,6 +108,7 @@ export default async function RootLayout({
             {children}
           </Layout>
         </div>
+        <ConsentBanner />
         <TargetHighlighter />
         <Suspense fallback={null}>
           <GoogleAnalytics />
