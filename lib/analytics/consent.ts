@@ -16,10 +16,11 @@ import { useSyncExternalStore } from "react";
  * - `v` is what was asked. Raise CONSENT_VERSION, in all three, when the
  *   question covers something new (session recordings, say): a yes to the old
  *   question is not a yes to the new one, so everyone is asked again.
+ *   1: Google Analytics. 2 (January 2027): also PostHog, with recordings.
  * - `at` is when. After MAX_AGE_MS the question is asked again.
  */
 export const CONSENT_KEY = "lifeuk:analyticsConsent";
-export const CONSENT_VERSION = 1;
+export const CONSENT_VERSION = 2;
 const MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
 
 export type ConsentChoice = "accepted" | "declined";

@@ -78,7 +78,8 @@ export function ConsentBanner() {
             Can we use analytics?
           </h2>
           <p className="text-slate-600 dark:text-slate-300">
-            It helps us improve the site. It works the same if you say no.{" "}
+            It helps us improve the site. We may record some visits, with text hidden. The site works
+            the same if you say no.{" "}
             <a
               href={`${SITE_URL}/privacy`}
               target="_blank"
