@@ -7,6 +7,9 @@ const withNextra = nextra({
 });
 
 const nextConfig: NextConfig = {
+  // No Next.js badge in the corner in dev (owner, 1 January 2027). Errors
+  // still show. Delete this line to bring it back.
+  devIndicators: false,
   basePath: "/study-guide",
   images: { unoptimized: true },
   async headers() {
