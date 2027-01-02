@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { ASK_FIRST } from "@/lib/analytics/askFirst";
 import { isAnalyticsHost } from "@/lib/analytics/hosts";
 
 /**
@@ -12,7 +13,9 @@ import { isAnalyticsHost } from "@/lib/analytics/hosts";
  * THREE COPIES IDENTICAL: an app that read the answer differently would go on
  * measuring someone who said no on another page.
  *
- * Nothing optional runs until the answer is "accepted". No answer is a no.
+ * Nothing optional runs until the answer is "accepted". While ASK_FIRST is
+ * false (askFirst.ts) the question is not asked: no answer then counts as
+ * "accepted", and a no stays a no, however old and whatever was asked.
  *
  * - `v` is what was asked. Raise CONSENT_VERSION, in all three, when the
  *   question covers something new (session recordings, say): a yes to the old
@@ -38,10 +41,16 @@ const ANALYTICS_ONLY_KEYS = ["lifeuk:analyticsUser", "lifeuk:visitDays"];
 let unsaved: ConsentChoice | null = null;
 
 export function readConsent(): ConsentChoice | null {
+  const answer = readAnswer();
+  return ASK_FIRST ? answer : (answer ?? "accepted");
+}
+
+function readAnswer(): ConsentChoice | null {
   try {
     const raw = localStorage.getItem(CONSENT_KEY);
     if (!raw) return unsaved;
     const saved = JSON.parse(raw) as { v?: unknown; choice?: unknown; at?: unknown } | null;
+    if (!ASK_FIRST && saved?.choice === "declined") return "declined";
     if (saved?.v !== CONSENT_VERSION || typeof saved.at !== "number") return null;
     if (Date.now() - saved.at > MAX_AGE_MS) return null;
     return saved.choice === "accepted" || saved.choice === "declined" ? saved.choice : null;
