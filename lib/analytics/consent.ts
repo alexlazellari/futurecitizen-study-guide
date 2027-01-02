@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isAnalyticsHost } from "@/lib/analytics/hosts";
 
 /**
  * The reader's answer to "Can we use analytics?", for the whole site.
@@ -53,7 +54,28 @@ export function hasAnalyticsConsent(): boolean {
   return readConsent() === "accepted";
 }
 
+/**
+ * Adds the answer to the day's totals of yes and no, kept by the app
+ * (futurecitizen-app, app/api/answer-count/consent). Sent for a no as well, so
+ * it carries the answer and nothing else: no cookie, account or id.
+ */
+function countAnswer(choice: ConsentChoice, before: ConsentChoice | null): void {
+  if (choice === before || !isAnalyticsHost(window.location.hostname)) return;
+  try {
+    void fetch("/api/answer-count/consent", {
+      method: "POST",
+      keepalive: true,
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answer: before ? `changed-to-${choice}` : choice }),
+    }).catch(() => undefined);
+  } catch {
+    // Refused: the count is one low.
+  }
+}
+
 export function saveConsent(choice: ConsentChoice): void {
+  countAnswer(choice, readConsent());
   unsaved = choice;
   try {
     localStorage.setItem(
